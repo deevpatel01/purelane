@@ -1,0 +1,111 @@
+{%- comment -%}
+  Renders one Purelane shop-grid product card.
+  Accepts:
+  - card_product: {Object} product object (required)
+  - section_id: {String} id of the parent section, used to keep form/button ids unique per card
+  - animation_index: {Number} 0-based index used to stagger the scroll-reveal cascade (optional)
+
+  Badge pill is driven by product tags (merchant-editable, no metafield needed):
+  add the tag "best-seller", "new" or "top-rated" to a product to show that pill.
+
+  Rating is driven by two product metafields (namespace "reviews", matching what most
+  review apps such as Judge.me/Loox create automatically, so this keeps working if one
+  is installed later):
+  - reviews.rating (number_decimal)
+  - reviews.rating_count (number_integer)
+  Both are optional — the rating row only renders when reviews.rating_count is set.
+
+  Usage:
+  {% render 'purelane-product-card', card_product: product, section_id: section.id, animation_index: forloop.index0 %}
+{%- endcomment -%}
+
+{%- liquid
+  assign card_id = section_id | append: '-' | append: card_product.id
+  assign rating = card_product.metafields.reviews.rating.value
+  assign rating_count = card_product.metafields.reviews.rating_count.value
+
+  assign badge_label = blank
+  if card_product.tags contains 'best-seller'
+    assign badge_label = 'Best seller'
+  elsif card_product.tags contains 'new'
+    assign badge_label = 'New'
+  elsif card_product.tags contains 'top-rated'
+    assign badge_label = 'Top rated'
+  endif
+
+  assign variant = card_product.selected_or_first_available_variant
+  assign is_sold_out = true
+  if variant and variant.available
+    assign is_sold_out = false
+  endif
+
+  assign show_compare = false
+  if variant.compare_at_price > variant.price
+    assign show_compare = true
+    assign discount_pct = variant.compare_at_price | minus: variant.price | times: 100.0 | divided_by: variant.compare_at_price | round
+  endif
+-%}
+
+<article class="pl-card pl-glass scroll-trigger animate--slide-in" data-cascade style="--animation-order: {{ animation_index | default: 0 }};">
+  <a class="pl-card__media" href="{{ card_product.url }}" aria-label="{{ card_product.title }}">
+    {%- if card_product.featured_image -%}
+      {{
+        card_product.featured_image
+        | image_url: width: 600
+        | image_tag:
+          loading: 'lazy',
+          widths: '300,450,600',
+          sizes: '(min-width: 860px) 25vw, 45vw',
+          alt: card_product.featured_image.alt
+      }}
+    {%- else -%}
+      <div class="pl-card__noimg">{{ 'product-1' | placeholder_svg_tag: 'pl-card__placeholder' }}</div>
+    {%- endif -%}
+    {%- if badge_label -%}
+      <span class="pl-card__pill">{{ badge_label }}</span>
+    {%- elsif is_sold_out -%}
+      <span class="pl-card__pill pl-card__pill--sold">Sold out</span>
+    {%- endif -%}
+  </a>
+
+  <h3 class="pl-card__title">
+    <a href="{{ card_product.url }}">{{ card_product.title }}</a>
+  </h3>
+
+  {%- if rating_count -%}
+    <div class="pl-card__rate">
+      <b>&#9733; {{ rating | default: 0 }}</b> &middot; {{ rating_count }} review{{ rating_count | pluralize: '', 's' }}
+    </div>
+  {%- endif -%}
+
+  <div class="pl-card__price">
+    <strong>{{ variant.price | money }}</strong>
+    {%- if show_compare -%}
+      <s>{{ variant.compare_at_price | money }}</s>
+      <em>{{ discount_pct }}% off</em>
+    {%- endif -%}
+  </div>
+
+  <product-form class="pl-card__form">
+    {%- form 'product', card_product, id: card_id, class: 'pl-card__form-el', novalidate: 'novalidate', data-type: 'add-to-cart-form' -%}
+      <input type="hidden" name="id" value="{{ variant.id }}" {% if is_sold_out %}disabled{% endif %} class="product-variant-id">
+      <button
+        type="submit"
+        name="add"
+        class="pl-btn pl-btn-ghost pl-btn-sm pl-card__add"
+        {% if is_sold_out %}disabled{% endif %}
+      >
+        <span>
+          {%- if variant == null -%}
+            {{ 'products.product.unavailable' | t }}
+          {%- elsif is_sold_out -%}
+            {{ 'products.product.sold_out' | t }}
+          {%- else -%}
+            {{ 'products.product.add_to_cart' | t }}
+          {%- endif -%}
+        </span>
+        {%- render 'loading-spinner' -%}
+      </button>
+    {%- endform -%}
+  </product-form>
+</article>

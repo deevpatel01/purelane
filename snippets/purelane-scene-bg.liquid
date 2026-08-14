@@ -1,0 +1,30 @@
+{%- comment -%}
+  Shared fixed background behind every purelane-* section. Crossfades between 4 gradient
+  "depths" as the visitor scrolls past sections carrying a data-scene="1..4" attribute
+  (see assets/purelane-scene.js). Renders once, included from layout/theme.liquid.
+
+  Deliberately ports only the gradient crossfade from the prototype, not its animated
+  water/turbulence SVG + rising-bubble layers: those are pure decoration (no content,
+  no merchant control) implemented with expensive SVG filter animation, and cutting them
+  keeps this always-on, full-viewport layer cheap on Core Web Vitals. See build notes.
+{%- endcomment -%}
+<div class="pl-scenebg" id="pl-scenebg" data-depth="1" aria-hidden="true">
+  <div class="pl-scenebg__l pl-scenebg__l--1 is-on"></div>
+  <div class="pl-scenebg__l pl-scenebg__l--2"></div>
+  <div class="pl-scenebg__l pl-scenebg__l--3"></div>
+  <div class="pl-scenebg__l pl-scenebg__l--4"></div>
+  <div class="pl-scenebg__vignette"></div>
+</div>
+
+{%- style -%}
+  .pl-scenebg{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;background:var(--pl-brand)}
+  .pl-scenebg__l{position:absolute;inset:0;opacity:0;transition:opacity 1.5s ease}
+  .pl-scenebg__l.is-on{opacity:1}
+  .pl-scenebg__l--1{background:linear-gradient(178deg,#1ea38d 0%,#0b8578 22%,#017069 48%,#4b3a8f 74%,#01524e 100%)}
+  .pl-scenebg__l--2{background:linear-gradient(178deg,#12907f 0%,#04756e 26%,#4b3a8f 58%,#01514d 100%)}
+  .pl-scenebg__l--3{background:linear-gradient(178deg,#067c71 0%,#00625d 30%,#014e4a 64%,#023c39 100%)}
+  .pl-scenebg__l--4{background:linear-gradient(178deg,#036359 0%,#014b46 32%,#013431 66%,#012422 100%)}
+  .pl-scenebg__vignette{position:absolute;inset:0;pointer-events:none;
+    background:radial-gradient(126% 86% at 50% 28%,transparent 38%,rgba(1,50,46,.20) 78%,rgba(1,34,32,.44) 100%),
+               linear-gradient(180deg,rgba(1,38,36,.30) 0%,transparent 18%,transparent 66%,rgba(1,32,30,.40) 100%)}
+{%- endstyle -%}

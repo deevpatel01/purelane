@@ -1,0 +1,112 @@
+{{ 'purelane-base.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'product-form.js' | asset_url }}" defer="defer"></script>
+
+{%- style -%}
+  #shopify-section-{{ section.id }} .pl-shop{
+    padding: {{ section.settings.padding_top }}px 0 {{ section.settings.padding_bottom }}px;
+  }
+  #shopify-section-{{ section.id }} .pl-shelf{
+    display:grid;grid-template-columns:repeat(2,1fr);gap:14px;
+  }
+  @media(min-width:860px){
+    #shopify-section-{{ section.id }} .pl-shelf{
+      grid-template-columns:repeat({{ section.settings.columns_desktop }},1fr);
+    }
+  }
+  #shopify-section-{{ section.id }} .pl-card{padding:16px;display:flex;flex-direction:column;transition:.4s var(--pl-ease)}
+  #shopify-section-{{ section.id }} .pl-card:hover{transform:translateY(-5px)}
+  #shopify-section-{{ section.id }} .pl-card__media{
+    height:150px;border-radius:14px;margin-bottom:14px;display:block;position:relative;overflow:hidden;
+    background:linear-gradient(160deg,rgba(236,230,247,.12),rgba(75,58,143,.2));border:1px solid rgba(236,230,247,.14);
+  }
+  #shopify-section-{{ section.id }} .pl-card__media img{width:100%;height:100%;object-fit:contain;object-position:center bottom}
+  #shopify-section-{{ section.id }} .pl-card__noimg{width:100%;height:100%;display:grid;place-items:center;opacity:.35}
+  #shopify-section-{{ section.id }} .pl-card__placeholder{width:70%;height:70%}
+  #shopify-section-{{ section.id }} .pl-card__pill{
+    position:absolute;top:9px;left:9px;font-size:8.5px;font-weight:800;letter-spacing:.13em;text-transform:uppercase;
+    padding:4px 9px;border-radius:999px;background:rgba(23,16,43,.6);border:1px solid rgba(240,160,60,.32);color:var(--pl-accent);
+  }
+  #shopify-section-{{ section.id }} .pl-card__pill--sold{color:var(--pl-paper-2);border-color:rgba(236,230,247,.3)}
+  #shopify-section-{{ section.id }} .pl-card__title{
+    font-family:var(--font-heading-family, 'Outfit', sans-serif);font-size:13.5px;font-weight:700;text-transform:uppercase;
+    letter-spacing:.03em;color:var(--pl-surface);line-height:1.2;margin:0 0 7px;
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+  }
+  #shopify-section-{{ section.id }} .pl-card__title a{color:inherit}
+  #shopify-section-{{ section.id }} .pl-card__rate{font-size:11.5px;color:var(--pl-paper-2);margin-bottom:10px;display:flex;align-items:center;gap:5px}
+  #shopify-section-{{ section.id }} .pl-card__rate b{color:var(--pl-accent);font-weight:700}
+  #shopify-section-{{ section.id }} .pl-card__price{margin-top:auto;display:flex;align-items:baseline;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+  #shopify-section-{{ section.id }} .pl-card__price strong{font-family:var(--font-heading-family, 'Outfit', sans-serif);font-size:18px;color:var(--pl-surface);font-weight:700}
+  #shopify-section-{{ section.id }} .pl-card__price s{font-size:12px;color:var(--pl-paper-3)}
+  #shopify-section-{{ section.id }} .pl-card__price em{font-style:normal;font-size:10px;font-weight:800;letter-spacing:.08em;color:var(--pl-accent)}
+  #shopify-section-{{ section.id }} .pl-card__form-el{margin:0}
+  #shopify-section-{{ section.id }} .pl-card__add{width:100%;justify-content:center}
+  #shopify-section-{{ section.id }} .pl-shop__foot{text-align:center;margin-top:26px}
+{%- endstyle -%}
+
+<div class="pl-scope pl-sec pl-shop" data-scene="{{ section.settings.scene_depth }}">
+  <div class="pl-wrap">
+    <div class="pl-panel-head scroll-trigger animate--slide-in">
+      {%- if section.settings.kicker != blank -%}<span class="pl-kicker">{{ section.settings.kicker }}</span>{%- endif -%}
+      {%- if section.settings.heading != blank -%}<h2 class="pl-d2" style="margin-top:12px">{{ section.settings.heading }}</h2>{%- endif -%}
+      <div class="pl-rule"><i></i>{% render 'purelane-icon', name: 'leaf' %}<i></i></div>
+    </div>
+
+    {%- if section.settings.collection != blank and section.settings.collection.products.size > 0 -%}
+      <div class="pl-shelf">
+        {%- for card_product in section.settings.collection.products limit: section.settings.products_to_show -%}
+          {%- render 'purelane-product-card', card_product: card_product, section_id: section.id, animation_index: forloop.index0 -%}
+        {%- endfor -%}
+      </div>
+      {%- if section.settings.show_view_all and section.settings.collection.products.size > section.settings.products_to_show -%}
+        <div class="pl-shop__foot">
+          <a class="pl-btn pl-btn-ghost" href="{{ section.settings.collection.url }}">
+            {{ section.settings.view_all_label }}
+            {% render 'purelane-icon', name: 'arrow-right' %}
+          </a>
+        </div>
+      {%- endif -%}
+    {%- elsif request.design_mode -%}
+      <p class="pl-body-s" style="text-align:center">Select a collection in the section settings to show products here.</p>
+    {%- endif -%}
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Purelane shop grid",
+  "tag": "section",
+  "class": "section",
+  "settings": [
+    { "type": "select", "id": "scene_depth", "label": "Ambient background depth",
+      "info": "Controls which of the 4 background gradient tones this section fades to as it scrolls into view.",
+      "options": [
+        { "value": "1", "label": "1 — lightest" },
+        { "value": "2", "label": "2" },
+        { "value": "3", "label": "3" },
+        { "value": "4", "label": "4 — darkest" }
+      ],
+      "default": "3"
+    },
+    { "type": "text", "id": "kicker", "label": "Kicker", "default": "Bestsellers" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Loved by 30,000 homes" },
+    { "type": "collection", "id": "collection", "label": "Collection" },
+    { "type": "range", "id": "products_to_show", "min": 4, "max": 16, "step": 1, "default": 8, "label": "Products to show" },
+    { "type": "select", "id": "columns_desktop", "label": "Columns on larger screens",
+      "options": [
+        { "value": "3", "label": "3" },
+        { "value": "4", "label": "4" },
+        { "value": "5", "label": "5" }
+      ],
+      "default": "4"
+    },
+    { "type": "checkbox", "id": "show_view_all", "label": "Show \"view all\" link", "default": true },
+    { "type": "text", "id": "view_all_label", "label": "View all label", "default": "Shop all" },
+    { "type": "range", "id": "padding_top", "min": 0, "max": 120, "step": 4, "unit": "px", "label": "Top padding", "default": 34 },
+    { "type": "range", "id": "padding_bottom", "min": 0, "max": 120, "step": 4, "unit": "px", "label": "Bottom padding", "default": 34 }
+  ],
+  "presets": [
+    { "name": "Purelane shop grid" }
+  ]
+}
+{% endschema %}
