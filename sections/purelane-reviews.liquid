@@ -1,0 +1,110 @@
+{{ 'purelane-base.css' | asset_url | stylesheet_tag }}
+
+{%- style -%}
+  #shopify-section-{{ section.id }} .pl-revhead{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 18px;margin-bottom:18px}
+  #shopify-section-{{ section.id }} .pl-agg{font-size:13px;color:var(--pl-paper-2)}
+  #shopify-section-{{ section.id }} .pl-agg .st{color:var(--pl-accent);letter-spacing:.15em;margin-right:4px}
+  #shopify-section-{{ section.id }} .pl-agg b{color:var(--pl-surface)}
+  #shopify-section-{{ section.id }} .pl-revrail{overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
+  #shopify-section-{{ section.id }} .pl-revtrack{display:inline-flex;gap:14px;animation:pl-marquee {{ section.settings.speed }}s linear infinite}
+  #shopify-section-{{ section.id }} .pl-revrail:hover .pl-revtrack,
+  #shopify-section-{{ section.id }} .pl-revrail:focus-within .pl-revtrack{animation-play-state:paused}
+  @keyframes pl-marquee{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+  @media (prefers-reduced-motion: reduce){
+    #shopify-section-{{ section.id }} .pl-revtrack{animation:none;flex-wrap:wrap;overflow-x:auto}
+  }
+  #shopify-section-{{ section.id }} .pl-rcard{width:280px;flex:0 0 auto;padding:20px}
+  #shopify-section-{{ section.id }} .pl-rcard .st{color:var(--pl-accent);letter-spacing:.15em;margin-bottom:12px;display:block}
+  #shopify-section-{{ section.id }} .pl-rcard h5{font-family:var(--font-heading-family, 'Outfit', sans-serif);font-size:14px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--pl-surface);margin:0 0 9px}
+  #shopify-section-{{ section.id }} .pl-rcard p{font-size:13.2px;color:var(--pl-paper-2);margin:0 0 14px}
+  #shopify-section-{{ section.id }} .pl-rcard .who{display:flex;align-items:center;gap:7px;font-size:10.5px;font-weight:700;letter-spacing:.06em;color:var(--pl-paper-2)}
+  #shopify-section-{{ section.id }} .pl-rcard .who svg{width:13px;height:13px;color:var(--pl-accent)}
+  #shopify-section-{{ section.id }} .pl-rcard .who b{color:var(--pl-accent);text-transform:uppercase;letter-spacing:.14em;font-size:10.5px}
+  #shopify-section-{{ section.id }} .pl-rcard .who span{color:var(--pl-paper-3)}
+{%- endstyle -%}
+
+{%- liquid
+  assign review_blocks = section.blocks | where: 'type', 'review_ref'
+-%}
+
+<section class="pl-scope pl-sec" data-scene="{{ section.settings.scene_depth }}" id="reviews">
+  <div class="pl-wrap">
+    <div class="pl-revhead scroll-trigger animate--slide-in">
+      {%- if section.settings.kicker != blank -%}<span class="pl-kicker">{{ section.settings.kicker }}</span>{%- endif -%}
+      {%- if section.settings.rating_value != blank -%}
+        <span class="pl-agg"><span class="st">&#9733;&#9733;&#9733;&#9733;&#9733;</span> <b>{{ section.settings.rating_value }}</b> from {{ section.settings.rating_count }}</span>
+      {%- endif -%}
+      {%- if section.settings.loved_by != blank -%}
+        <span class="pl-agg">{{ section.settings.loved_by }}</span>
+      {%- endif -%}
+    </div>
+  </div>
+
+  {%- if review_blocks.size > 0 -%}
+    <div class="pl-revrail scroll-trigger animate--slide-in" aria-label="Customer reviews">
+      <div class="pl-revtrack">
+        {%- for i in (1..2) -%}
+          {%- for block in review_blocks -%}
+            {%- liquid
+              assign review = block.settings.review
+              assign is_dup = false
+              if i == 2
+                assign is_dup = true
+              endif
+            -%}
+            {%- if review -%}
+              <article class="pl-glass-2 pl-rcard" {% if is_dup %}aria-hidden="true"{% endif %} {% unless is_dup %}{{ block.shopify_attributes }}{% endunless %}>
+                {%- if review.rating.value != blank -%}
+                  <span class="st">{% for s in (1..5) %}{% if s <= review.rating.value %}&#9733;{% else %}&#9734;{% endif %}{% endfor %}</span>
+                {%- endif -%}
+                {%- if review.headline.value != blank -%}<h5>{{ review.headline.value }}</h5>{%- endif -%}
+                <p>{{ review.quote.value }}</p>
+                <div class="who">
+                  {% render 'purelane-icon', name: 'check' %}
+                  <b>{{ review.author.value }}</b>
+                  {%- if review.context.value != blank -%}<span>&middot; {{ review.context.value }}</span>{%- endif -%}
+                </div>
+              </article>
+            {%- endif -%}
+          {%- endfor -%}
+        {%- endfor -%}
+      </div>
+    </div>
+  {%- elsif request.design_mode -%}
+    <p class="pl-body-s" style="text-align:center">Add "Review" blocks and pick a review metaobject entry for each one.</p>
+  {%- endif -%}
+</section>
+
+{% schema %}
+{
+  "name": "Purelane reviews",
+  "tag": "section",
+  "class": "section",
+  "settings": [
+    { "type": "select", "id": "scene_depth", "label": "Ambient background depth",
+      "options": [
+        { "value": "1", "label": "1" }, { "value": "2", "label": "2" },
+        { "value": "3", "label": "3" }, { "value": "4", "label": "4" }
+      ],
+      "default": "1"
+    },
+    { "type": "text", "id": "kicker", "label": "Kicker", "default": "That's what they said" },
+    { "type": "text", "id": "rating_value", "label": "Aggregate rating", "default": "4.8" },
+    { "type": "text", "id": "rating_count", "label": "Rating count text", "default": "8,000+ reviews" },
+    { "type": "text", "id": "loved_by", "label": "Secondary stat", "default": "Loved by 12 lakh+ homes" },
+    { "type": "range", "id": "speed", "min": 20, "max": 80, "step": 2, "unit": "s", "label": "Marquee speed", "default": 40 }
+  ],
+  "blocks": [
+    {
+      "type": "review_ref",
+      "name": "Review",
+      "settings": [
+        { "type": "metaobject", "id": "review", "metaobject_type": "review", "label": "Review entry" }
+      ]
+    }
+  ],
+  "presets": [
+    { "name": "Purelane reviews" }
+  ]
+}
+{% endschema %}

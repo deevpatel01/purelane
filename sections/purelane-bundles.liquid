@@ -1,0 +1,126 @@
+{{ 'purelane-base.css' | asset_url | stylesheet_tag }}
+
+{%- style -%}
+  #shopify-section-{{ section.id }} .pl-tiers{display:grid;gap:14px;grid-template-columns:1fr}
+  @media(min-width:760px){#shopify-section-{{ section.id }} .pl-tiers{grid-template-columns:repeat({{ section.blocks.size | at_least: 1 }},1fr)}}
+  #shopify-section-{{ section.id }} .pl-tier{padding:24px 22px;transition:.4s var(--pl-ease)}
+  #shopify-section-{{ section.id }} .pl-tier:hover{transform:translateY(-5px)}
+  #shopify-section-{{ section.id }} .pl-tier.is-best{border-color:rgba(240,160,60,.44);box-shadow:0 26px 74px rgba(18,12,34,.44),0 0 0 1px rgba(240,160,60,.2),var(--pl-g-inset)}
+  #shopify-section-{{ section.id }} .pl-tier__tag{display:inline-block;font-size:9.5px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;padding:5px 11px;border-radius:999px;margin-bottom:14px;
+    background:rgba(240,160,60,.18);border:1px solid rgba(240,160,60,.34);color:var(--pl-accent)}
+  #shopify-section-{{ section.id }} .pl-tier__pix{display:flex;gap:6px;margin-bottom:14px;min-height:44px;align-items:flex-end}
+  #shopify-section-{{ section.id }} .pl-tier__pix img{height:44px;width:auto;object-fit:contain}
+  #shopify-section-{{ section.id }} .pl-tier__qty{font-family:var(--font-heading-family, 'Outfit', sans-serif);font-weight:800;font-size:52px;line-height:.9;color:var(--pl-surface);letter-spacing:-.03em}
+  #shopify-section-{{ section.id }} .pl-tier__qty small{font-size:14px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--pl-paper-3);display:block;margin-top:6px}
+  #shopify-section-{{ section.id }} .pl-tier__price{font-family:var(--font-heading-family, 'Outfit', sans-serif);font-weight:700;font-size:27px;color:var(--pl-accent);margin:16px 0 4px}
+  #shopify-section-{{ section.id }} .pl-tier__price s{font-size:14px;color:var(--pl-paper-3);font-weight:500;margin-left:8px}
+  #shopify-section-{{ section.id }} .pl-tier ul{list-style:none;margin:16px 0 20px;padding:0;display:grid;gap:8px}
+  #shopify-section-{{ section.id }} .pl-tier li{display:flex;gap:9px;font-size:13px;color:var(--pl-paper-2)}
+  #shopify-section-{{ section.id }} .pl-tier li svg{width:14px;height:14px;color:var(--pl-accent);flex:0 0 auto;margin-top:4px}
+  #shopify-section-{{ section.id }} .pl-tier .pl-btn{width:100%;justify-content:center}
+{%- endstyle -%}
+
+<section class="pl-scope pl-sec" data-scene="{{ section.settings.scene_depth }}" id="bundles">
+  <div class="pl-wrap">
+    <div class="pl-glass pl-sec-pad scroll-trigger animate--slide-in" style="margin-bottom:16px">
+      <div class="pl-panel-head" style="margin-bottom:0">
+        {%- if section.settings.kicker != blank -%}<span class="pl-kicker">{{ section.settings.kicker }}</span>{%- endif -%}
+        {%- if section.settings.heading != blank -%}<h2 class="pl-d2" style="margin-top:12px">{{ section.settings.heading }}</h2>{%- endif -%}
+        {%- if section.settings.subheading != blank -%}<p class="pl-lede" style="margin:0 auto">{{ section.settings.subheading }}</p>{%- endif -%}
+      </div>
+    </div>
+
+    {%- if section.blocks.size > 0 -%}
+      <div class="pl-tiers">
+        {%- for block in section.blocks -%}
+          {%- liquid
+            assign bullets = block.settings.bullets | newline_to_br | split: '<br />'
+            assign per_product = 0
+            if block.settings.qty > 0
+              assign per_product = block.settings.price_amount | times: 100 | divided_by: block.settings.qty
+            endif
+          -%}
+          <article class="pl-tier pl-glass scroll-trigger animate--slide-in{% if block.settings.featured %} is-best{% endif %}" data-cascade style="--animation-order: {{ forloop.index0 }};" {{ block.shopify_attributes }}>
+            {%- if block.settings.tag != blank -%}<span class="pl-tier__tag">{{ block.settings.tag }}</span>{%- endif -%}
+            {%- if block.settings.products.size > 0 -%}
+              <div class="pl-tier__pix" aria-hidden="true">
+                {%- for p in block.settings.products limit: 5 -%}
+                  {%- if p.featured_image -%}{{ p.featured_image | image_url: width: 100 | image_tag: loading: 'lazy', alt: '' }}{%- endif -%}
+                {%- endfor -%}
+              </div>
+            {%- endif -%}
+            <div class="pl-tier__qty">{{ block.settings.qty }}<small>Products</small></div>
+            <div class="pl-tier__price">
+              {{ block.settings.price_amount | times: 100 | money }}
+              {%- if block.settings.compare_amount > block.settings.price_amount -%}
+                <s>{{ block.settings.compare_amount | times: 100 | money }}</s>
+              {%- endif -%}
+            </div>
+            {%- if per_product > 0 -%}<p class="pl-body-s" style="font-size:12px">Flat {{ per_product | money }} per product</p>{%- endif -%}
+            {%- if bullets.size > 0 -%}
+              <ul>
+                {%- for line in bullets -%}
+                  {%- assign line = line | strip -%}
+                  {%- if line != blank -%}<li>{% render 'purelane-icon', name: 'check' %}{{ line }}</li>{%- endif -%}
+                {%- endfor -%}
+              </ul>
+            {%- endif -%}
+            {%- if block.settings.button_label != blank -%}
+              <a class="pl-btn {% if block.settings.featured %}pl-btn-primary{% else %}pl-btn-ghost{% endif %}" href="{{ block.settings.button_link | default: '#shop' }}">
+                {{ block.settings.button_label }}
+                {%- if block.settings.featured %} {% render 'purelane-icon', name: 'arrow-right' %}{% endif -%}
+              </a>
+            {%- endif -%}
+          </article>
+        {%- endfor -%}
+      </div>
+    {%- endif -%}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Purelane bundles",
+  "tag": "section",
+  "class": "section",
+  "settings": [
+    { "type": "select", "id": "scene_depth", "label": "Ambient background depth",
+      "options": [
+        { "value": "1", "label": "1" }, { "value": "2", "label": "2" },
+        { "value": "3", "label": "3" }, { "value": "4", "label": "4" }
+      ],
+      "default": "3"
+    },
+    { "type": "text", "id": "kicker", "label": "Kicker", "default": "Build your bundle" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "One box. Every room." },
+    { "type": "textarea", "id": "subheading", "label": "Subheading", "default": "Mix and match across kitchen, laundry, home and skin. One flat price, no code needed, free shipping either way." }
+  ],
+  "blocks": [
+    {
+      "type": "tier",
+      "name": "Bundle tier",
+      "settings": [
+        { "type": "text", "id": "tag", "label": "Tag", "default": "Starter" },
+        { "type": "product_list", "id": "products", "label": "Preview products", "limit": 5, "info": "Optional — shown as a small image row for this tier." },
+        { "type": "number", "id": "qty", "label": "Number of products in this tier", "default": 2 },
+        { "type": "number", "id": "price_amount", "label": "Price", "info": "In your store's currency, e.g. 349 for ₹349.", "default": 349 },
+        { "type": "number", "id": "compare_amount", "label": "Compare-at price", "default": 598 },
+        { "type": "textarea", "id": "bullets", "label": "Feature bullets", "default": "Pick any two products\nFree shipping across India" },
+        { "type": "checkbox", "id": "featured", "label": "Highlight this tier", "default": false },
+        { "type": "text", "id": "button_label", "label": "Button label", "default": "Build this box" },
+        { "type": "url", "id": "button_link", "label": "Button link" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Purelane bundles",
+      "blocks": [
+        { "type": "tier", "settings": { "tag": "Starter", "qty": 2, "price_amount": 349, "compare_amount": 598, "bullets": "Pick any two products\nFree shipping across India" } },
+        { "type": "tier", "settings": { "tag": "Most popular", "qty": 3, "price_amount": 499, "compare_amount": 897, "featured": true, "bullets": "Pick any three products\nCovers kitchen and laundry\nFree shipping across India" } },
+        { "type": "tier", "settings": { "tag": "Whole home", "qty": 5, "price_amount": 799, "compare_amount": 1495, "bullets": "Pick any five products\nEvery room in one order\nFree shipping across India" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

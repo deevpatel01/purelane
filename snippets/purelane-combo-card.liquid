@@ -1,0 +1,63 @@
+{%- comment -%}
+  Renders one "best-selling combo" card. A combo IS a real Shopify product (its own
+  price/compare_at_price/URL), carrying these metafields:
+  - combo.included_products (list.product_reference) — 2-5 products shown in the tray
+  - combo.item_captions      (list.single_line_text_field) — one caption per included product, same order
+  - combo.flag                (single_line_text_field, optional) — e.g. "Most popular"
+  - combo.description         (multi_line_text_field) — the "Includes: ..." blurb
+  - combo.featured            (boolean, optional) — renders the card in the primary/highlighted style
+
+  Accepts:
+  - combo_product: {Object} product object (required)
+  - fine_print: {String} shared small-print line, e.g. "Inclusive of all taxes · COD available"
+  - animation_index: {Number} 0-based index for the scroll-reveal cascade (optional)
+
+  Usage:
+  {% render 'purelane-combo-card', combo_product: product, fine_print: section.settings.fine_print, animation_index: forloop.index0 %}
+{%- endcomment -%}
+
+{%- liquid
+  assign items = combo_product.metafields.combo.included_products.value
+  assign captions = combo_product.metafields.combo.item_captions.value
+  assign flag = combo_product.metafields.combo.flag.value
+  assign description = combo_product.metafields.combo.description.value
+  assign featured = combo_product.metafields.combo.featured.value
+
+  assign save_amount = combo_product.compare_at_price | minus: combo_product.price
+-%}
+
+<article class="pl-combo pl-glass scroll-trigger animate--slide-in{% if featured %} is-featured{% endif %}" data-cascade style="--animation-order: {{ animation_index | default: 0 }};">
+  <div class="pl-combo__tray">
+    {%- if save_amount > 0 -%}<span class="pl-combo__save">You save {{ save_amount | money }}</span>{%- endif -%}
+    {%- if flag != blank -%}<span class="pl-combo__flag">{{ flag }}</span>{%- endif -%}
+    <div class="pl-combo__stack">
+      {%- for item in items limit: 3 -%}
+        <span class="pl-combo__item">
+          {%- if item.featured_image -%}
+            {{ item.featured_image | image_url: width: 200 | image_tag: loading: 'lazy', alt: item.title }}
+          {%- else -%}
+            {{ 'product-1' | placeholder_svg_tag }}
+          {%- endif -%}
+          <span>{{ captions[forloop.index0] | default: item.title }}</span>
+        </span>
+        {%- unless forloop.last -%}<span class="pl-combo__plus" aria-hidden="true">+</span>{%- endunless -%}
+      {%- endfor -%}
+    </div>
+  </div>
+  <div class="pl-combo__body">
+    <h3>{{ combo_product.title }}</h3>
+    <div class="pl-combo__cnt">{{ items.size }} products</div>
+    {%- if description != blank -%}<p class="pl-combo__inc">{{ description }}</p>{%- endif -%}
+    <div class="pl-combo__prow">
+      <strong>{{ combo_product.price | money }}</strong>
+      {%- if save_amount > 0 -%}
+        <s>{{ combo_product.compare_at_price | money }}</s>
+        <em>Save {{ save_amount | money }}</em>
+      {%- endif -%}
+    </div>
+    {%- if fine_print != blank -%}<div class="pl-combo__fine">{{ fine_print }}</div>{%- endif -%}
+    <a class="pl-btn {% if featured %}pl-btn-primary{% else %}pl-btn-ghost{% endif %}" href="{{ combo_product.url }}">
+      Shop bundle {% render 'purelane-icon', name: 'arrow-right' %}
+    </a>
+  </div>
+</article>
