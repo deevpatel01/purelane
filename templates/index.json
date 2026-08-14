@@ -1,61 +1,31 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
 {
   "sections": {
-    "image_banner": {
-      "type": "image-banner",
-      "blocks": {
-        "heading": {
-          "type": "heading",
-          "settings": {
-            "heading": "Browse our latest products",
-            "heading_size": "h0"
-          }
-        },
-        "button": {
-          "type": "buttons",
-          "settings": {
-            "button_label_1": "Shop all",
-            "button_link_1": "shopify://collections/all",
-            "button_style_secondary_1": true,
-            "button_label_2": "",
-            "button_link_2": "",
-            "button_style_secondary_2": false
-          }
-        }
-      },
-      "block_order": [
-        "heading",
-        "button"
-      ],
-      "settings": {
-        "image_overlay_opacity": 40,
-        "image_height": "large",
-        "desktop_content_position": "bottom-center",
-        "show_text_box": false,
-        "image_behavior": "none",
-        "desktop_content_alignment": "center",
-        "color_scheme": "scheme-3",
-        "mobile_content_alignment": "center",
-        "stack_images_on_mobile": false,
-        "show_text_below": false
-      }
-    },
     "featured_collection": {
       "type": "featured-collection",
+      "disabled": true,
       "settings": {
+        "collection": "all",
+        "products_to_show": 8,
         "title": "Featured products",
         "heading_size": "h2",
         "description": "",
         "show_description": false,
         "description_style": "body",
-        "collection": "all",
-        "products_to_show": 8,
         "columns_desktop": 4,
-        "color_scheme": "scheme-1",
+        "enable_desktop_slider": false,
         "full_width": false,
         "show_view_all": true,
         "view_all_style": "solid",
-        "enable_desktop_slider": false,
-        "swipe_on_mobile": false,
+        "color_scheme": "scheme-1",
         "image_ratio": "adapt",
         "image_shape": "default",
         "show_secondary_image": true,
@@ -63,13 +33,210 @@
         "show_rating": false,
         "quick_add": "none",
         "columns_mobile": "2",
+        "swipe_on_mobile": false,
         "padding_top": 44,
         "padding_bottom": 36
+      }
+    },
+    "purelane_hero_taeqBH": {
+      "type": "purelane-hero",
+      "blocks": {
+        "badge_KV8gCV": {
+          "type": "badge",
+          "settings": {
+            "icon": "leaf",
+            "label": "Plant powered"
+          }
+        },
+        "badge_K7jRMU": {
+          "type": "badge",
+          "settings": {
+            "icon": "shield-check",
+            "label": "Safe for kids & pets"
+          }
+        },
+        "badge_UXKRkf": {
+          "type": "badge",
+          "settings": {
+            "icon": "sparkle",
+            "label": "Zero harsh chemicals"
+          }
+        },
+        "slide_q9menk": {
+          "type": "slide",
+          "settings": {
+            "product": "complete-home-bundle",
+            "label": ""
+          }
+        },
+        "slide_3M49tW": {
+          "type": "slide",
+          "settings": {
+            "product": "purelane-concentrated-toilet-limescale-cleaner-500ml",
+            "label": ""
+          }
+        },
+        "slide_miCJfU": {
+          "type": "slide",
+          "settings": {
+            "product": "washing-machine-cleaner-descaler",
+            "label": ""
+          }
+        }
+      },
+      "block_order": [
+        "badge_KV8gCV",
+        "badge_K7jRMU",
+        "badge_UXKRkf",
+        "slide_q9menk",
+        "slide_3M49tW",
+        "slide_miCJfU"
+      ],
+      "name": "Purelane hero",
+      "settings": {
+        "scene_depth": "1",
+        "heading_line_1": "Clean",
+        "heading_line_2": "That",
+        "heading_accent": "Lasts",
+        "lede": "Homecare that works on the toughest grime, made from plants. Kind to your home, your family and the world outside it.",
+        "button_1_label": "Shop now",
+        "button_1_link": "",
+        "button_2_label": "How it works",
+        "button_2_link": ""
+      }
+    },
+    "purelane_reviews_gj4i69": {
+      "type": "purelane-reviews",
+      "blocks": {
+        "review_ref_akCKqG": {
+          "type": "review_ref",
+          "settings": {
+            "review": "works-like-a-charm"
+          }
+        }
+      },
+      "block_order": [
+        "review_ref_akCKqG"
+      ],
+      "name": "Purelane reviews",
+      "settings": {
+        "scene_depth": "1",
+        "kicker": "That's what they said",
+        "rating_value": "4.8",
+        "rating_count": "8,000+ reviews",
+        "loved_by": "Loved by 12 lakh+ homes",
+        "speed": 40
+      }
+    },
+    "purelane_bundles_qHffxM": {
+      "type": "purelane-bundles",
+      "blocks": {
+        "tier_9zHzez": {
+          "type": "tier",
+          "settings": {
+            "tag": "Starter",
+            "products": [
+              "complete-home-bundle",
+              "copper-bronze-brass-cleaner"
+            ],
+            "qty": 2,
+            "price_amount": 349,
+            "compare_amount": 598,
+            "bullets": "Pick any two products\nFree shipping across India",
+            "featured": false,
+            "button_label": "Build this box",
+            "button_link": ""
+          }
+        },
+        "tier_f97Bwg": {
+          "type": "tier",
+          "settings": {
+            "tag": "Most popular",
+            "products": [
+              "gentle-hydrating-liquid-handwash",
+              "foaming-kitchen-cleaner",
+              "kitchen-essentials-combo"
+            ],
+            "qty": 3,
+            "price_amount": 499,
+            "compare_amount": 897,
+            "bullets": "Pick any three products\nCovers kitchen and laundry\nFree shipping across India",
+            "featured": true,
+            "button_label": "Build this box",
+            "button_link": ""
+          }
+        },
+        "tier_7PVwmW": {
+          "type": "tier",
+          "settings": {
+            "tag": "Whole home",
+            "products": [
+              "natural-herbal-floor-cleaner",
+              "non-toxic-laundry-detergent",
+              "purelane-concentrated-toilet-limescale-cleaner-500ml",
+              "tap-cleaner-limescale-remover",
+              "washing-machine-cleaner-descaler"
+            ],
+            "qty": 5,
+            "price_amount": 799,
+            "compare_amount": 1495,
+            "bullets": "Pick any five products\nEvery room in one order\nFree shipping across India",
+            "featured": false,
+            "button_label": "Build this box",
+            "button_link": ""
+          }
+        }
+      },
+      "block_order": [
+        "tier_9zHzez",
+        "tier_f97Bwg",
+        "tier_7PVwmW"
+      ],
+      "name": "Purelane bundles",
+      "settings": {
+        "scene_depth": "3",
+        "kicker": "Build your bundle",
+        "heading": "One box. Every room.",
+        "subheading": "Mix and match across kitchen, laundry, home and skin. One flat price, no code needed, free shipping either way."
+      }
+    },
+    "purelane_combos_cja7F4": {
+      "type": "purelane-combos",
+      "name": "Purelane combos",
+      "settings": {
+        "scene_depth": "3",
+        "kicker": "Pre-built to save you money",
+        "heading": "Best selling combos",
+        "subheading": "Swipe through the boxes people order most. Each one is already priced below buying the same products on their own.",
+        "collection": "all-homecare-copy",
+        "combos_to_show": 5,
+        "fine_print": "Inclusive of all taxes · COD available",
+        "rail_note": "Tapping \"Shop bundle\" opens the product with these items already described. You can still review everything before you pay."
+      }
+    },
+    "purelane_shop_YBL9tn": {
+      "type": "purelane-shop",
+      "name": "Purelane shop grid",
+      "settings": {
+        "scene_depth": "3",
+        "kicker": "Bestsellers",
+        "heading": "Loved by 30,000 homes",
+        "collection": "all-homecare",
+        "products_to_show": 8,
+        "columns_desktop": "4",
+        "show_view_all": true,
+        "view_all_label": "Shop all",
+        "padding_top": 32,
+        "padding_bottom": 32
       }
     }
   },
   "order": [
-    "image_banner",
-    "featured_collection"
+    "featured_collection",
+    "purelane_hero_taeqBH",
+    "purelane_reviews_gj4i69",
+    "purelane_bundles_qHffxM",
+    "purelane_combos_cja7F4",
+    "purelane_shop_YBL9tn"
   ]
 }
